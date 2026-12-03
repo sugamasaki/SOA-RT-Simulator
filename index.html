@@ -449,28 +449,35 @@
                 <div class="w-full bg-slate-950/60 border border-slate-800 rounded px-2 py-1 text-slate-300 font-mono-tech truncate" title="装置依存の幾何発散・逆二乗則は含めず平行ビームとして計算">∞ (平行ビーム)</div>
               </div>
             </div>
-            <div id="particleSobpParams" class="hidden grid grid-cols-2 gap-2 text-[11px]">
+            <div id="particleSobpParams" class="hidden grid grid-cols-3 gap-1.5 text-[11px]">
               <div>
-                <label class="text-slate-400 block mb-0.5">SOBP幅 (3〜14 cm)</label>
-                <select id="particleSobpWidthCm" class="w-full bg-slate-950 border border-cyan-700/60 rounded px-2 py-1 text-cyan-200 font-mono-tech">
-                  <option value="auto" selected>自動 (ビーム毎)</option>
-                  <option value="3">3 cm (30 mm)</option>
-                  <option value="4">4 cm (40 mm)</option>
-                  <option value="5">5 cm (50 mm)</option>
-                  <option value="6">6 cm (60 mm)</option>
-                  <option value="7">7 cm (70 mm)</option>
-                  <option value="8">8 cm (80 mm)</option>
-                  <option value="9">9 cm (90 mm)</option>
-                  <option value="10">10 cm (100 mm)</option>
-                  <option value="11">11 cm (110 mm)</option>
-                  <option value="12">12 cm (120 mm)</option>
-                  <option value="13">13 cm (130 mm)</option>
-                  <option value="14">14 cm (140 mm)</option>
+                <label class="text-slate-400 block mb-0.5">ボーラス</label>
+                <select id="particleUseBolus" class="w-full bg-slate-950 border border-cyan-700/60 rounded px-1.5 py-1 text-cyan-200 font-medium">
+                  <option value="1" selected>あり</option>
+                  <option value="0">なし</option>
                 </select>
               </div>
               <div>
-                <label class="text-slate-400 block mb-0.5">スメアリング (mm)</label>
-                <input id="particleBolusSmearMm" type="number" min="0" max="30" step="0.5" value="5" class="w-full bg-slate-950 border border-cyan-700/60 rounded px-2 py-1 text-cyan-200 font-mono-tech" />
+                <label class="text-slate-400 block mb-0.5">SOBP幅 (cm)</label>
+                <select id="particleSobpWidthCm" class="w-full bg-slate-950 border border-cyan-700/60 rounded px-1.5 py-1 text-cyan-200 font-mono-tech">
+                  <option value="auto" selected>自動</option>
+                  <option value="3">3 cm</option>
+                  <option value="4">4 cm</option>
+                  <option value="5">5 cm</option>
+                  <option value="6">6 cm</option>
+                  <option value="7">7 cm</option>
+                  <option value="8">8 cm</option>
+                  <option value="9">9 cm</option>
+                  <option value="10">10 cm</option>
+                  <option value="11">11 cm</option>
+                  <option value="12">12 cm</option>
+                  <option value="13">13 cm</option>
+                  <option value="14">14 cm</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-slate-400 block mb-0.5">スメアリング</label>
+                <input id="particleBolusSmearMm" type="number" min="0" max="30" step="0.5" value="5" class="w-full bg-slate-950 border border-cyan-700/60 rounded px-1.5 py-1 text-cyan-200 font-mono-tech" />
               </div>
             </div>
           </div>
@@ -2071,12 +2078,14 @@ function loadSample(type) {
   } else if (type === 'lung') {
     state.plan.particleBeams = [
       { id: 101, name: 'Ant-Oblique', gantryDeg: 35, targetRoiId: null, marginMm: 5, rangeMarginMm: 4, weight: 1.0 },
-      { id: 102, name: 'Post-Oblique', gantryDeg: 135, targetRoiId: null, marginMm: 5, rangeMarginMm: 4, weight: 1.0 }
+      { id: 102, name: 'Rt Ant-Obl', gantryDeg: 315, targetRoiId: null, marginMm: 5, rangeMarginMm: 4, weight: 1.0 },
+      { id: 103, name: 'Rt Lateral', gantryDeg: 270, targetRoiId: null, marginMm: 5, rangeMarginMm: 4, weight: 1.0 },
+      { id: 104, name: 'Anterior', gantryDeg: 0, targetRoiId: null, marginMm: 5, rangeMarginMm: 4, weight: 1.0 }
     ];
   } else if (type === 'brain') {
     state.plan.particleBeams = [
-      { id: 101, name: 'Left Lat', gantryDeg: 270, targetRoiId: null, marginMm: 5, rangeMarginMm: 3, weight: 1.0 },
-      { id: 102, name: 'Ant-Lat Obl', gantryDeg: 330, targetRoiId: null, marginMm: 5, rangeMarginMm: 3, weight: 1.0 }
+      { id: 101, name: 'Anterior', gantryDeg: 0, targetRoiId: null, marginMm: 5, rangeMarginMm: 3, weight: 1.0 },
+      { id: 102, name: 'Left Lat', gantryDeg: 90, targetRoiId: null, marginMm: 5, rangeMarginMm: 3, weight: 1.0 }
     ];
   } else if (type === 'pelvis') {
     state.plan.particleBeams = [
@@ -5770,7 +5779,7 @@ function renderBeamList() {
             <input data-pbeam-field="weight" data-pbeam-id="${b.id}" type="number" min="0.1" max="5" step="0.1" value="${b.weight ?? 1.0}" class="w-full bg-slate-950 border border-slate-700 rounded px-1 py-0.5 font-mono-tech text-slate-200" />
           </div>
         </div>
-        <div class="text-[9px] text-slate-400 font-mono-tech">${isPbs ? 'PBS: Target境界に3Dスポット自動配置' : 'SOBP: ボラス自動補償 + 拡大ブラッグピーク'}</div>
+        <div class="text-[9px] text-slate-400 font-mono-tech">${isPbs ? 'PBS: Target境界に3Dスポット自動配置' : 'SOBP: ボーラス自動補償 + 拡大ブラッグピーク'}</div>
       </div>
     `).join('');
 
@@ -9054,7 +9063,7 @@ function createBetheBlochEvaluator(isCarbon) {
               }
               bv._xMinG = xMinGlobal;
               bv._xMaxG = xMaxGlobal;
-              const pbStep = mode === '3d' ? 2.5 : 2.0;
+              const pbStep = Math.min(mode === '3d' ? 2.5 : 2.0, Math.max(0.8, stepMm));
               const pbSigma0 = isCarbon ? 1.5 : 1.8;
               const rayDs = stepMm * 0.75;
               const zBuildMin = Math.max(0, zStart - dzPad);
@@ -9124,7 +9133,7 @@ function createBetheBlochEvaluator(isCarbon) {
             }
             if (!hasNearbyPB) continue;
 
-            const pbStep = mode === '3d' ? 2.5 : 2.0;
+            const pbStep = Math.min(mode === '3d' ? 2.5 : 2.0, Math.max(0.8, stepMm));
             const rayDs = stepMm * 0.75;
             const bPdd = sobpPddByBeam[bIdx];
             const invSqrt2Pi = 0.39894228;
@@ -9328,14 +9337,15 @@ async function runParticleDoseCalculation() {
   let sobpDataByBeamAndZ = null;
   let sobpPddByBeam = null;
   const sobpBeamSummary = [];
-  const smearMm = Math.max(0, Number(document.getElementById('particleBolusSmearMm')?.value ?? 5) || 0);
+  const useBolus = (document.getElementById('particleUseBolus')?.value ?? '1') !== '0';
+  const smearMm = useBolus ? Math.max(0, Number(document.getElementById('particleBolusSmearMm')?.value ?? 5) || 0) : 0;
   const airGapMm = Math.max(0, Number(document.getElementById('particleAirGapMm')?.value ?? 100) || 0);
   if (delivery === 'sobp') {
     sobpDataByBeamAndZ = state.plan.particleBeams.map(() => Array.from({ length: nz }, () => null));
     sobpPddByBeam = [];
     const maxSteps = Math.ceil(Math.hypot(gw, gh));
     let anyTarget = false;
-    const binStep = 2.0;
+    const binStep = Math.min(2.0, Math.max(0.8, stepMm));
     const selSobp = document.getElementById('particleSobpWidthCm')?.value || 'auto';
 
     for (let bIdx = 0; bIdx < state.plan.particleBeams.length; bIdx++) {
@@ -9440,9 +9450,10 @@ async function runParticleDoseCalculation() {
         }
         // Light 2mm Gaussian smoothing for continuous CNC-milled bolus surface
         const smDist = new Float32Array(nBins);
+        const smHalfBins = Math.max(2, Math.ceil(4.4 / binStep));
         for (let i = 0; i < nBins; i++) {
           let sum = 0, wSum = 0;
-          for (let k = -2; k <= 2; k++) {
+          for (let k = -smHalfBins; k <= smHalfBins; k++) {
             const j = Math.max(0, Math.min(nBins - 1, i + k));
             const wg = Math.exp(-0.5 * ((k * binStep) / 2.2) ** 2);
             sum += smeared[j] * wg;
@@ -9452,6 +9463,14 @@ async function runParticleDoseCalculation() {
           if (smDist[i] > beamMaxDistMm) beamMaxDistMm = smDist[i];
         }
         sobpDataByBeamAndZ[bIdx][zi] = { latMin, latMax, binStep, rDistArr: smDist };
+      }
+
+      // If Bolus is OFF, keep the exact same SOBP width (bSobpCm) and flatten all distal ranges to beamMaxDistMm
+      if (!useBolus) {
+        for (let zi = 0; zi < nz; zi++) {
+          const sd = sobpDataByBeamAndZ[bIdx][zi];
+          if (sd && sd.rDistArr) sd.rDistArr.fill(beamMaxDistMm);
+        }
       }
 
       const bSobpCm = selSobp === 'auto'
@@ -9648,7 +9667,7 @@ async function runParticleDoseCalculation() {
   const elapsedMs = Math.round(performance.now() - t0);
   const timeStr = elapsedMs >= 1000 ? `${(elapsedMs / 1000).toFixed(1)} 秒` : `${elapsedMs} ms`;
   const spLabel = species === 'carbon' ? '炭素線(C-12)' : '陽子線';
-  const delLabel = delivery === 'pbs' ? `PBS(${spots.length} spots)` : `SOBP[${sobpBeamSummary.join(', ')}·Smear${smearMm}mm]`;
+  const delLabel = delivery === 'pbs' ? `PBS(${spots.length} spots)` : `SOBP[${sobpBeamSummary.join(', ')}·${useBolus ? 'ボーラス有/Smear' + smearMm + 'mm' : 'ボーラス無'}]`;
   document.getElementById('cccStatusText').textContent = `完了: ${timeStr} [${spLabel} · ${delLabel}] ${rxMethodLabel}=${rxDose}Gy(RBE) · Max ${maxRbe.toFixed(1)}Gy(RBE) / 物理${maxPhys.toFixed(1)}Gy`;
   showToast(`${spLabel} (${delLabel}) 線量計算完了 (${timeStr})`);
 }
@@ -10191,6 +10210,11 @@ function applyActiveParticleDoseSelection() {
   renderDVHChart();
 }
 
+document.getElementById('particleUseBolus')?.addEventListener('change', (e) => {
+  const on = e.target.value !== '0';
+  const smInp = document.getElementById('particleBolusSmearMm');
+  if (smInp) { smInp.disabled = !on; smInp.classList.toggle('opacity-40', !on); }
+});
 document.getElementById('particleDoseDisplay')?.addEventListener('change', (e) => {
   state.plan.particleDoseType = e.target.value;
   applyActiveParticleDoseSelection();
